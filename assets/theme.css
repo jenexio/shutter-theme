@@ -23,7 +23,7 @@ h1, h2, h3, .h-display { font-weight: var(--fw-head); letter-spacing: -.01em; }
 .sh__slide[data-active] { visibility: visible; pointer-events: auto; z-index: 1; }
 .sh__count { font-weight: 800; font-size: 1rem; margin-bottom: 1.5rem; font-variant-numeric: tabular-nums; }
 .sh__count span { color: var(--c-muted); font-weight: 500; }
-.sh__title { font-family: var(--f-head); font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.6rem); line-height: 1.04; margin: 0; }
+.sh__title { font-family: var(--f-head); font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.6rem); line-height: 1.04; margin: 0; overflow-wrap: break-word; }
 .sh__title span { position: relative; display: inline; background: linear-gradient(var(--sig), var(--sig)) 0 92% / 0% .22em no-repeat; transition: background-size .9s .7s var(--ease); }
 [dir="rtl"] .sh__title span { background-position: 100% 92%; }
 .sh__slide[data-active] .sh__title span { background-size: 100% .22em; }
@@ -101,3 +101,9 @@ h1, h2, h3, .h-display { font-weight: var(--fw-head); letter-spacing: -.01em; }
 
 /* « 01/04 » keeps its order in Arabic */
 [dir="rtl"] .sh__count { direction: ltr; text-align: right; }
+
+/* Product page: every picture large, a heavy title with the yellow marker. */
+.product__title { text-transform: uppercase; letter-spacing: -.01em; background: linear-gradient(transparent 62%, var(--c-accent) 62% 90%, transparent 90%); display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.product__info > .product__title + * { margin-top: 1rem; }
+.product__price { border-bottom: 3px solid var(--c-text); }
+.product[data-layout="grid"] .product__thumb[aria-current="true"] { outline: 3px solid var(--c-accent); }
