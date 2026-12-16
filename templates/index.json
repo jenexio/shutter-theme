@@ -1,0 +1,54 @@
+{
+  "sections": {
+    "hero": {
+      "type": "shutter-hero",
+      "settings": {
+        "speed": 5,
+        "autoplay": true,
+        "lines": true
+      }
+    },
+    "list": {
+      "type": "shutter-index",
+      "settings": {
+        "pick": "new",
+        "limit": 6,
+        "scheme": "base"
+      }
+    },
+    "promises": {
+      "type": "highlights",
+      "settings": {
+        "scheme": "dark"
+      }
+    },
+    "grid": {
+      "type": "featured-products",
+      "settings": {
+        "pick": "sale",
+        "limit": 4,
+        "columns": 4
+      }
+    },
+    "reviews": {
+      "type": "testimonials",
+      "settings": {
+        "scheme": "base"
+      }
+    },
+    "news": {
+      "type": "newsletter",
+      "settings": {
+        "scheme": "surface"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "list",
+    "promises",
+    "grid",
+    "reviews",
+    "news"
+  ]
+}

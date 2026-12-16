@@ -1,0 +1,74 @@
+{%- comment -%}
+  Products as an index list, one row each: a small picture, the name in large type, the price and
+  an arrow. On hover the row fills with the accent colour and its picture grows. Clear on a
+  phone too (the rows stay rows).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign source = s.collection | default: collections['all']
+  assign products = source.products
+  if s.pick == 'sale'
+    assign products = products | where: 'compare_at_price'
+    assign key = 'featured.sale_title'
+  elsif s.pick == 'more'
+    assign products = products | reverse
+    assign key = 'featured.more_title'
+  else
+    assign key = 'featured.title'
+  endif
+  assign products = products | slice: 0, s.limit
+  assign title = s.title
+  if title == blank
+    assign title = key | t
+  endif
+-%}
+{%- if products.size > 0 or request.design_mode -%}
+<section class="si" data-scheme="{{ s.scheme }}">
+  <div class="page-width">
+    <header class="si__head">
+      <h2 class="si__title">{{ title }}</h2>
+      <a class="si__all" href="{{ source.url }}">{{ 'featured.view_all' | t }}{% render 'icon', name: 'arrow-right', size: 16 %}</a>
+    </header>
+    <ol class="si__list" role="list">
+      {%- for product in products -%}
+        <li>
+          <a class="si__row" href="{{ product.url }}">
+            <span class="si__no">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+            <span class="si__pic">{%- if product.featured_image -%}<img src="{{ product.featured_image | image_url }}" alt="" loading="lazy">{%- endif -%}</span>
+            <span class="si__name">{{ product.title }}
+              {%- if product.compare_at_price > product.price -%}<em class="si__tag">-{{ product.discount_percent | default: 0 | round }}%</em>{%- endif -%}
+              {%- unless product.available -%}<em class="si__tag si__tag--off">{{ 'product.sold_out' | t }}</em>{%- endunless -%}
+            </span>
+            {% render 'price', product: product %}
+            <span class="si__go">{% render 'icon', name: 'arrow-right', size: 20 %}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ol>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.shutter_index.name",
+  "class": "section-si",
+  "jx_category": "products",
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:general.title" },
+    { "type": "collection", "id": "collection", "label": "t:sections.featured.collection" },
+    {
+      "type": "select", "id": "pick", "label": "t:sections.featured.pick", "default": "new",
+      "options": [
+        { "value": "new", "label": "t:sections.featured.pick_new" },
+        { "value": "sale", "label": "t:sections.featured.pick_sale" },
+        { "value": "more", "label": "t:sections.featured.pick_more" }
+      ]
+    },
+    { "type": "range", "id": "limit", "label": "t:sections.featured.limit", "min": 2, "max": 12, "step": 1, "default": 6 },
+    { "type": "select", "id": "scheme", "label": "t:general.scheme", "default": "base",
+      "options": [{ "value": "base", "label": "t:general.scheme_base" }, { "value": "surface", "label": "t:general.scheme_surface" }, { "value": "dark", "label": "t:general.scheme_dark" }] }
+  ],
+  "presets": [{ "name": "t:sections.shutter_index.name" }]
+}
+{% endschema %}

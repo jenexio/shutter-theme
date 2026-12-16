@@ -1,0 +1,92 @@
+{%- comment -%}
+  Shutter's slider. Over each picture hang horizontal slats; when the slide comes they turn open
+  one after the other, top to bottom, like a blind, and the picture shows whole behind them.
+  The title slides in with a marker line drawn under it. Slides are the store's own
+  (Marketing → Sliders) topped up with the newest products; without the platform script the
+  first slide stays open.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign slides = s.items
+  if slides.size < s.fill
+    assign need = s.fill | minus: slides.size
+    assign extra = collections['all'].products | where: 'featured_image' | slice: 0, need
+    assign slides = slides | concat: extra
+  endif
+  assign count = slides.size
+-%}
+<section class="sh" aria-roledescription="carousel" aria-label="{{ 'slideshow.label' | t }}">
+  {%- if count == 0 -%}
+    <div class="sh__empty page-width">
+      <h1 class="sh__title">{{ 'slideshow.empty_title' | t }}</h1>
+      <a class="button" href="{{ routes.all_products_collection_url }}">{{ 'slideshow.shop_all' | t }}</a>
+    </div>
+  {%- else -%}
+  <div class="sh__show page-width" data-jx-slideshow{% if s.autoplay and count > 1 %} data-jx-autoplay="{{ s.speed | times: 1000 }}"{% endif %}>
+    {%- for item in slides -%}
+      {%- liquid
+        if item.featured_image != blank
+          assign image = item.featured_image
+          assign title = item.title
+          assign text = item.description | strip_html | truncatewords: 16
+          assign url = item.url
+          assign label = 'slideshow.view_product' | t
+          assign price = item.price
+          assign available = item.available
+        else
+          assign image = item.image | default: item.product.featured_image
+          assign title = item.title | default: item.product.title
+          assign text = item.text
+          assign url = item.url | default: item.product.url
+          assign label = item.button_label | default: s.button_label
+          if label == blank
+            assign label = 'slideshow.discover' | t
+          endif
+          assign price = item.product.price
+          assign available = item.product.available
+        endif
+      -%}
+      <article class="sh__slide" data-jx-slide{% if forloop.first %} data-active{% endif %} aria-roledescription="slide" aria-label="{{ forloop.index }} / {{ count }}"{{ item.attributes }}>
+        <div class="sh__text">
+          <p class="sh__count">{{ forloop.index | prepend: '0' | slice: -2, 2 }}<span>/{{ count | prepend: '0' | slice: -2, 2 }}</span></p>
+          {%- if forloop.first -%}<h1 class="sh__title"><span>{{ title }}</span></h1>{%- else -%}<h2 class="sh__title"><span>{{ title }}</span></h2>{%- endif -%}
+          {%- if text != blank -%}<p class="sh__body">{{ text }}</p>{%- endif -%}
+          <div class="sh__actions">
+            {%- if url != blank -%}<a class="button" href="{{ url }}">{{ label }}{% render 'icon', name: 'arrow-right', size: 16 %}</a>{%- endif -%}
+            {%- if price -%}<span class="sh__price">{{ price | money }}</span>{%- endif -%}
+          </div>
+        </div>
+        <div class="sh__window">
+          {%- if image != blank -%}<img src="{{ image | image_url }}" alt="{{ title | escape }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{%- endif -%}
+          <span class="sh__slats" aria-hidden="true">{%- for i in (1..7) -%}<i style="--i: {{ forloop.index0 }}"></i>{%- endfor -%}</span>
+        </div>
+      </article>
+    {%- endfor -%}
+    {%- if count > 1 -%}
+      <div class="sh__nav">
+        <button class="sh__arrow" type="button" data-jx-slide-prev aria-label="{{ 'general.previous' | t }}">{% render 'icon', name: 'arrow-left', size: 20 %}</button>
+        <button class="sh__arrow" type="button" data-jx-slide-next aria-label="{{ 'general.next' | t }}">{% render 'icon', name: 'arrow-right', size: 20 %}</button>
+      </div>
+    {%- endif -%}
+  </div>
+  {%- endif -%}
+  {%- if s.lines -%}<span class="sh__lines" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.shutter_hero.name",
+  "class": "section-sh",
+  "jx_category": "hero",
+  "blocks": [{ "type": "slide-item" }],
+  "settings": [
+    { "type": "store_items", "id": "items", "source": "slides", "item_block": "slide-item", "label": "t:sections.slideshow.slides" },
+    { "type": "text", "id": "button_label", "label": "t:sections.slideshow.button_label" },
+    { "type": "checkbox", "id": "autoplay", "label": "t:sections.slideshow.autoplay", "default": true },
+    { "type": "range", "id": "speed", "label": "t:sections.slideshow.speed", "min": 3, "max": 12, "step": 1, "unit": "s", "default": 5 },
+    { "type": "range", "id": "fill", "label": "t:sections.dune_hero.fill", "min": 0, "max": 6, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "lines", "label": "t:sections.edge.lines", "default": true }
+  ],
+  "presets": [{ "name": "t:sections.shutter_hero.name" }]
+}
+{% endschema %}
