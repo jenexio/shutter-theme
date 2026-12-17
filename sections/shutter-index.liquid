@@ -36,7 +36,7 @@
             <span class="si__no">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
             <span class="si__pic">{%- if product.featured_image -%}<img src="{{ product.featured_image | image_url }}" alt="" loading="lazy">{%- endif -%}</span>
             <span class="si__name">{{ product.title }}
-              {%- if product.compare_at_price > product.price -%}<em class="si__tag">-{{ product.discount_percent | default: 0 | round }}%</em>{%- endif -%}
+              {%- if product.compare_at_price > product.price -%}<em class="si__tag" dir="ltr">-{{ product.discount_percent | default: 0 | round }}%</em>{%- endif -%}
               {%- unless product.available -%}<em class="si__tag si__tag--off">{{ 'product.sold_out' | t }}</em>{%- endunless -%}
             </span>
             {% render 'price', product: product %}
